@@ -20,7 +20,13 @@ export async function exportData(): Promise<{ circlesIncluded: boolean }> {
   const text = JSON.stringify({ app: brand.name, exported_at: new Date().toISOString(), personal, circles }, null, 2);
   const name = `${brand.name.toLowerCase()}-${today()}.json`;
   if (Platform.OS === 'web') {
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const file = new window.File([text], name, { type: 'application/json' });
+    // A Home Screen app on an iPhone has no downloads list, so the share sheet offers "Save to Files" there.
+    if (navigator.maxTouchPoints > 0 && navigator.canShare?.({ files: [file] })) {
+      const shared = await navigator.share({ files: [file] }).then(() => true, (e: Error) => e.name === 'AbortError');
+      if (shared) return { circlesIncluded: mode !== 'account' || !!circles };
+    }
+    const url = URL.createObjectURL(file);
     const a = Object.assign(document.createElement('a'), { href: url, download: name });
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);

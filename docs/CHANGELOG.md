@@ -4,7 +4,9 @@
 
 First version, Phase 1. Not released.
 
-- Accounts with email codes, onboarding, profile, and an on-device mode without an account.
+- Join with a code and a name, and come back with a personal key. No email or password.
+- A website version that can be added to an iPhone's Home Screen and opens offline.
+- Accounts, onboarding, profile, and an on-device mode without an account.
 - Goals, habits and tasks with schedules, versioned targets, undo, routines, streaks and insights.
 - Works offline and syncs between devices.
 - Private circles with codes, a feed, likes, comments, shared goals and group challenges.

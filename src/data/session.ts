@@ -1,4 +1,7 @@
+import { getRandomBytes } from 'expo-crypto';
 import { AppState } from 'react-native';
+import { create } from 'zustand';
+import { addressOf, cleanCode, idOf, newKey } from '@/domain/codes';
 import { today } from '@/domain/dates';
 import { shareOf, type SharedProgress } from '@/domain/sharing';
 import { factsFor } from './actions';
@@ -27,7 +30,7 @@ async function pass() {
   try {
     const { data, error } = await supabase.auth.getSession();
     if (error && isOffline(error)) throw error;
-    if (data.session?.user.id !== userId) { useRecords.setState({ sync: 'sign_in_needed', syncMessage: 'Sign in again to keep your devices in step. Nothing on this phone is lost.' }); return; }
+    if (data.session?.user.id !== userId) { useRecords.setState({ sync: 'sign_in_needed', syncMessage: 'This phone was signed out of your account. Nothing on it is lost. Enter your key under Me to connect it again.' }); return; }
     useRecords.setState({ sync: 'syncing' });
     const r = await syncOnce(await getStore(), supabaseRemote(supabase), userId);
     if (useRecords.getState().userId !== userId) return;
@@ -96,42 +99,55 @@ export async function start() {
 export const continueOnDevice = () => activate(GUEST, 'guest');
 
 const friendly = (m: string) =>
-  /invalid login/i.test(m) ? 'That email and password do not match an account.'
-  : /already registered/i.test(m) ? 'There is already an account with this email. Sign in instead.'
-  : /not confirmed/i.test(m) ? 'Confirm your email first. We sent you a code when you signed up.'
+  /invalid login/i.test(m) ? 'That key does not work. Check each letter, or ask for a new one from the person who runs your family\'s server.'
+  : /rate limit|too many/i.test(m) ? 'Too many tries. Wait a few minutes, then try again.'
   : isOffline({ message: m }) ? 'You seem to be offline. Try again when you have a connection.' : m;
 const fail = (error: { message: string }): never => { throw new Error(friendly(error.message)); };
 
-export async function signUp(name: string, email: string, password: string): Promise<'ready' | 'confirm'> {
-  const { data, error } = await db().auth.signUp({ email, password, options: { data: { display_name: name } } });
-  if (error) fail(error);
-  if (!data.session) return 'confirm';
-  await enter(data.session.user.id, true);
-  setPreferences({ name });
-  return 'ready';
+/** A key that was just made. It is shown once and kept only in memory until the person says they saved it. */
+export const useFreshKey = create<{ key: string | null; circle?: string; waiting?: boolean }>(() => ({ key: null }));
+export function keepKey() {
+  setPreferences({ keySaved: true });
+  useFreshKey.setState({ key: null, circle: undefined, waiting: undefined });
 }
-export async function confirmEmail(email: string, code: string) {
-  const { data, error } = await db().auth.verifyOtp({ email, token: code, type: 'signup' });
-  if (error || !data.session) fail(error ?? { message: 'That code did not work. Ask for a new one.' });
+
+export async function joinWithCode(name: string, code: string) {
+  const { data: found, error: e } = await db().rpc('check_code', { p_code: code });
+  if (e) fail(e);
+  const { status, circle, approval } = found as { status: 'ok' | 'invalid'; circle?: string; approval?: boolean };
+  if (status !== 'ok') throw new Error('That code does not work. It may have expired, been used up or been closed. Ask for a new one.');
+  const key = newKey(getRandomBytes);
+  const { data, error } = await db().auth.signUp({ email: addressOf(key), password: key, options: { data: { display_name: name, code } } });
+  // With "Confirm email" on, the server tries to write to an address that does not exist.
+  if (error ? /email/i.test(error.message) && !/rate limit/i.test(error.message) : !data.session) throw new Error('The server is not finished: "Confirm email" has to be switched off in Supabase, under Authentication.');
+  if (error) fail(error);
+  useFreshKey.setState({ key, circle, waiting: approval });
   await enter(data.session!.user.id, true);
-  const name = data.session!.user.user_metadata.display_name as unknown;
-  if (typeof name === 'string') setPreferences({ name });
+  setPreferences({ name, keySaved: false });
 }
-export async function signIn(email: string, password: string) {
-  const { data, error } = await db().auth.signInWithPassword({ email, password });
+export async function returnWithKey(typed: string) {
+  const key = cleanCode(typed);
+  const { data, error } = await db().auth.signInWithPassword({ email: addressOf(key), password: key });
   if (error) fail(error);
+  const { mode, userId } = useRecords.getState();
+  // A phone that was signed out still holds one person's data, so only that person can connect it again.
+  if (mode === 'account' && userId !== data.session!.user.id) {
+    await db().auth.signOut({ scope: 'local' });
+    throw new Error('That key belongs to someone else. This phone has another person\'s data on it.');
+  }
   await enter(data.session!.user.id, false);
+  setPreferences({ keySaved: true });
 }
-export async function requestReset(email: string) {
-  const { error } = await db().auth.resetPasswordForEmail(email);
+/** The old key stops working and every other phone on this account is signed out. */
+export async function replaceKey() {
+  const { data: { session } } = await db().auth.getSession();
+  const id = idOf(session?.user.email ?? '');
+  if (!id) throw new Error('Connect to the internet and try again.');
+  const key = newKey(getRandomBytes, id);
+  const { error } = await db().auth.updateUser({ password: key });
   if (error) fail(error);
-}
-export async function resetPassword(email: string, code: string, password: string) {
-  const { data, error } = await db().auth.verifyOtp({ email, token: code, type: 'recovery' });
-  if (error || !data.session) fail(error ?? { message: 'That code did not work. Ask for a new one.' });
-  const { error: e2 } = await db().auth.updateUser({ password });
-  if (e2) fail(e2);
-  await enter(data.session!.user.id, false);
+  setPreferences({ keySaved: false });
+  useFreshKey.setState({ key });
 }
 async function enter(userId: string, isNew: boolean) {
   sharesChecked = false;

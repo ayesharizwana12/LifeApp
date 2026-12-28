@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 25
     env:
       # Public defaults of a local Supabase. They open nothing outside this job.
+      BASE_PATH: /LifeApp
       EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
     steps:
@@ -37,6 +38,6 @@ jobs:
       - run: npm ci
       - run: npm run db:start
       - run: npm run test:backend
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run build:web
       - run: npm run test:e2e

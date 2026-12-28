@@ -11,6 +11,7 @@ const svg = (inner, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 const glow = '<circle cx="512" cy="520" r="470" fill="url(#g)"/>';
 const files = [
   ['icon.png', 1024, svg(`${glow}${hill}${window_(1)}`, '#13302F')],
+  ...[180, 192, 512].map(n => [`web-icon-${n}.png`, n, svg(`${glow}${hill}${window_(1)}`, '#13302F')]),
   ['favicon.png', 48, svg(window_(1.35), '#13302F')],
   ['splash-icon.png', 1024, svg(window_(1.3))],
   ['android-icon-foreground.png', 512, svg(`${glow}${window_(0.82)}`)],

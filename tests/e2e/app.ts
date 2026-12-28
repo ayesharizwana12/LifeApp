@@ -1,9 +1,5 @@
 import { expect, test as base, type Browser, type Locator, type Page } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
-import { codeFor } from '../mail';
-
-export const PASSWORD = 'correct-horse-battery';
-export const newEmail = (name: string) => `${name.toLowerCase()}-${randomUUID()}@example.test`;
+import { firstCode } from '../backend/helpers';
 
 /** Fails a test on any uncaught error in the page. */
 export const test = base.extend<{ watch: undefined }>({
@@ -19,35 +15,50 @@ export const button = (p: Page | Locator, name: string | RegExp, exact = true) =
 export const field = (p: Page, label: string | RegExp) => p.getByLabel(label, { exact: true }).and(p.locator('input, textarea')).filter({ visible: true }).last();
 export const text = (p: Page, t: string | RegExp) => p.getByText(t, { exact: typeof t === 'string' }).filter({ visible: true }).last();
 export const tab = (p: Page, name: string) => p.getByRole('tab', { name, exact: true }).filter({ visible: true }).last().click();
-export const nav = (p: Page, name: 'today' | 'goals' | 'circles' | 'journey' | 'me') => p.locator(`a[href="/${name}"], [role=tab][href="/${name}"]`).last().click();
+export const nav = (p: Page, name: 'today' | 'goals' | 'circles' | 'journey' | 'me') => p.locator(`a[href$="/${name}"], [role=tab][href$="/${name}"]`).last().click();
 
+/** An iPhone's browser first asks to be added to the Home Screen. */
+export async function open(p: Page) {
+  await p.goto('./');
+  await pastInstall(p);
+}
+export async function pastInstall(p: Page) {
+  const skip = button(p, 'Continue in the browser');
+  await expect(skip.or(button(p, 'Try it on this phone only')).first()).toBeVisible();
+  if (await skip.isVisible()) await skip.click();
+}
 export async function startOnDevice(p: Page) {
-  await p.goto('/');
+  await open(p);
   await button(p, 'Try it on this phone only').click();
   await onboard(p);
 }
-export async function signUp(p: Page, name: string): Promise<string> {
-  const email = newEmail(name);
-  await p.goto('/');
-  await button(p, 'Create account').click();
-  await fillSignUp(p, name, email);
-  await onboard(p);
-  return email;
-}
-export async function fillSignUp(p: Page, name: string, email: string) {
+/** Joins, and gives back the key the person was shown. */
+export async function join(p: Page, name: string, code?: string): Promise<string> {
+  await button(p, 'Join with a code').click();
+  await field(p, 'Code').fill(code ?? (await firstCode()));
   await field(p, 'Name').fill(name);
-  await field(p, 'Email').fill(email);
-  await field(p, 'Password').fill(PASSWORD);
-  await button(p, 'Create account').click();
-  await field(p, 'Code from the email').fill(await codeFor(email, 'Your confirmation code'));
-  await button(p, 'Confirm email').click();
+  await button(p, 'Join').click();
+  return saveKey(p);
 }
-export async function signIn(p: Page, email: string, password = PASSWORD) {
-  await p.goto('/');
-  await button(p, 'Sign in').click();
-  await field(p, 'Email').fill(email);
-  await field(p, 'Password').fill(password);
-  await button(p, 'Sign in').click();
+export async function saveKey(p: Page): Promise<string> {
+  const key = (await p.getByTestId('key').textContent())!;
+  await expect(button(p, 'Continue')).toBeDisabled();
+  await p.getByRole('switch', { name: 'I saved my key outside this app' }).click();
+  await button(p, 'Continue').click();
+  await expect(p.getByTestId('key')).toBeHidden();
+  return key;
+}
+export async function signUp(p: Page, name: string, code?: string): Promise<string> {
+  await open(p);
+  const key = await join(p, name, code);
+  await onboard(p);
+  return key;
+}
+export async function useKey(p: Page, key: string) {
+  await open(p);
+  await button(p, 'I have a key').click();
+  await field(p, 'Your key').fill(key);
+  await button(p, 'Open my account').click();
 }
 export async function onboard(p: Page) {
   await button(p, 'Skip the rest').click();

@@ -8,7 +8,7 @@ export default function NewCircle() {
   const create = useSocial('createCircle');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [approval, setApproval] = useState(false);
+  const [approval, setApproval] = useState(true);
   return (
     <Screen back title="New circle">
       <Field label="Name" value={name} onChangeText={setName} maxLength={50} placeholder="The siblings" autoFocus />

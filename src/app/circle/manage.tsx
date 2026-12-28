@@ -1,8 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Share, View } from 'react-native';
+import { Share, View } from 'react-native';
 import { brand } from '@/config/brand';
+import { canShare, siteAddress } from '@/data/install';
 import { useRecords } from '@/data/records';
 import { errorText, useCircle, useInvites, useMembers, useReports, useSocial, type Circle, type Member } from '@/data/social';
 import { readAvatar } from '@/domain/avatar';
@@ -34,22 +35,23 @@ function Manage({ x }: { x: Circle }) {
   const [open, setOpen] = useState<string | null>(null);
   const fail = { onError: (e: unknown) => toast(errorText(e)) };
   const code = invite.data;
-  const message = `Join my circle "${x.name}" on ${brand.name}. Your code: ${code}`;
+  const site = siteAddress();
+  const message = `Join "${x.name}" on ${brand.name}. ${site ? `Open ${site} on your phone and follow the steps, then` : 'Open the app and'} enter this code: ${code}`;
   const active = (members.data ?? []).filter(m => m.status === 'active'), pending = (members.data ?? []).filter(m => m.status === 'pending');
   return (
     <Screen back title={x.name} right={<Button title="Open circle" kind="plain" onPress={() => router.dismissTo({ pathname: '/circle/[id]', params: { id: x.id } })} />}>
       {admin && !x.archived_at ? <Section title="Invite someone">
         {code ? <View style={{ gap: space.m }}>
-          <View style={{ backgroundColor: c.tint, borderRadius: radius.panel, padding: space.xl, gap: space.s }}><T v="title" center selectable testID="invite-code">{code}</T><T v="small" center color={c.soft}>Works for 7 days and up to 10 people. It is shown only now, so copy or send it before you leave.</T></View>
+          <View style={{ backgroundColor: c.tint, borderRadius: radius.panel, padding: space.xl, gap: space.s }}><T v="title" center selectable testID="invite-code">{code}</T><T v="small" center color={c.soft}>Works for 7 days and up to 10 people. {x.approval_required ? 'You let each person in yourself.' : 'Anyone who has it gets straight in.'} It is shown only now, so copy or send it before you leave.</T></View>
           <View style={{ flexDirection: 'row', gap: space.m }}>
             <Button title="Copy code" kind="quiet" style={{ flex: 1 }} onPress={() => void Clipboard.setStringAsync(code).then(() => toast('Code copied'), () => toast('Copying is not allowed here. Select the code instead.'))} />
-            {Platform.OS !== 'web' ? <Button title="Send" style={{ flex: 1 }} onPress={() => void Share.share({ message })} /> : null}
+            {canShare ? <Button title="Send" style={{ flex: 1 }} onPress={() => void Share.share({ message }).catch(() => {})} /> : null}
           </View>
-        </View> : <><T color={c.soft}>Make a code and send it to the person privately.</T><Button title="Make an invitation code" busy={invite.isPending} onPress={() => invite.mutate({ circle: x.id, days: 7, uses: 10 }, fail)} /></>}
+        </View> : <><T color={c.soft}>One code can bring in everyone. They type it with their name, and need no email or password.</T><Button title="Make an invitation code" busy={invite.isPending} onPress={() => invite.mutate({ circle: x.id, days: 7, uses: 10 }, fail)} /></>}
         {invites.data?.length ? <Panel style={{ marginTop: space.m }}>{invites.data.map((v, i, l) => <Row key={v.id} title={`Code ending ${v.hint}`} detail={`Used ${v.uses} of ${v.max_uses}, until ${new Date(v.expires_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`} last={i === l.length - 1} right={<Press label={`Close code ending ${v.hint}`} onPress={() => revoke.mutate(v.id, { ...fail, onSuccess: () => { invite.reset(); toast('That code no longer works'); } })}><T v="label" color={c.danger}>Close</T></Press>} />)}</Panel> : null}
       </Section> : null}
 
-      {pending.length && admin ? <Section title="Waiting to join"><Panel>{pending.map((m, i) => <Row key={m.user_id} title={m.person.display_name} last={i === pending.length - 1} right={<View style={{ flexDirection: 'row', gap: space.l }}>{[true, false].map(ok => <Press key={String(ok)} label={`${ok ? 'Accept' : 'Decline'} ${m.person.display_name}`} onPress={() => decide.mutate({ circle: x.id, user: m.user_id, accept: ok }, fail)}><T v="label" color={ok ? c.accent : c.danger}>{ok ? 'Accept' : 'Decline'}</T></Press>)}</View>} />)}</Panel></Section> : null}
+      {pending.length && admin ? <Section title="Waiting to join"><T color={c.soft}>Anyone who has the code can type any name. Check with the person before you let them in.</T><Panel>{pending.map((m, i) => <Row key={m.user_id} title={m.person.display_name} last={i === pending.length - 1} right={<View style={{ flexDirection: 'row', gap: space.l }}>{[true, false].map(ok => <Press key={String(ok)} label={`${ok ? 'Accept' : 'Decline'} ${m.person.display_name}`} onPress={() => decide.mutate({ circle: x.id, user: m.user_id, accept: ok }, fail)}><T v="label" color={ok ? c.accent : c.danger}>{ok ? 'Accept' : 'Decline'}</T></Press>)}</View>} />)}</Panel></Section> : null}
 
       <Section title="People">
         {members.isPending ? <Skeleton /> : members.error ? <Failure message={errorText(members.error)} onRetry={() => void members.refetch()} /> : <Panel>{active.map((m, i) => <Person key={m.user_id} m={m} x={x} me={me!} last={i === active.length - 1} open={open === m.user_id} onOpen={() => setOpen(open === m.user_id ? null : m.user_id)} />)}</Panel>}
@@ -61,7 +63,7 @@ function Manage({ x }: { x: Circle }) {
       {admin ? <Section title="Details"><View style={{ gap: space.l }}>
         <Field label="Name" value={name} onChangeText={setName} maxLength={50} /><Field label="Description" value={description} onChangeText={setDescription} maxLength={300} multiline />
         {name !== x.name || description !== x.description ? <Button title="Save details" disabled={!name.trim()} busy={update.isPending} onPress={() => update.mutate({ id: x.id, patch: { name: name.trim(), description: description.trim() } }, { ...fail, onSuccess: () => toast('Details saved') })} /> : null}
-        <Toggle label="Approve people before they join" value={x.approval_required} onChange={approval_required => update.mutate({ id: x.id, patch: { approval_required } }, fail)} />
+        <Toggle label="Approve people before they join" help="Keep this on. It is what stops a stranger who finds a code." value={x.approval_required} onChange={approval_required => update.mutate({ id: x.id, patch: { approval_required } }, fail)} />
         <Button title={x.archived_at ? 'Reopen circle' : 'Archive circle'} kind="quiet" onPress={() => update.mutate({ id: x.id, patch: { archived_at: x.archived_at ? null : new Date().toISOString() } }, { ...fail, onSuccess: () => toast(x.archived_at ? 'The circle is open again' : 'The circle is archived. Everyone can still read it.') })} />
       </View></Section> : null}
       {x.role === 'owner'

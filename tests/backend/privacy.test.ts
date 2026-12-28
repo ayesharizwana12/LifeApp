@@ -1,11 +1,11 @@
-import { Client } from 'pg';
-import { client, denied, now, ok, person, row, randomUUID, type Person } from './helpers';
+import { addressOf } from '../../src/domain/codes';
+import { client, denied, now, ok, person, row, randomUUID, sql, type Person } from './helpers';
 
 let mina: Person, yusuf: Person, sara: Person, stranger: Person;
 let circle: string, goal: string, entry: string, code: string;
 
 beforeAll(async () => {
-  [mina, yusuf, sara, stranger] = await Promise.all(['Mina', 'Yusuf', 'Sara', 'Stranger'].map(person)) as [Person, Person, Person, Person];
+  [mina, yusuf, sara, stranger] = await Promise.all(['Mina', 'Yusuf', 'Sara', 'Stranger'].map(n => person(n))) as [Person, Person, Person, Person];
   goal = randomUUID(); entry = randomUUID();
   await ok(mina.db.from('goals').insert({ id: goal, title: 'Emergency fund', kind: 'outcome', tracking: 'amount', updated_at: now() }).select());
   await ok(mina.db.from('goal_revisions').insert({ id: randomUUID(), goal_id: goal, effective_from: '2027-01-01', recurrence: { type: 'none' }, target: 13780, unit: 'CAD' }).select());
@@ -13,7 +13,7 @@ beforeAll(async () => {
   await ok(mina.db.from('prayer_logs').insert({ id: randomUUID(), local_date: '2027-01-03', prayer: 'fajr', status: 'completed' }).select());
   await ok(mina.db.from('quran_sessions').insert({ id: randomUUID(), local_date: '2027-01-03', pathway: 'steady', minutes: 5, surah: 1, from_ayah: 1, to_ayah: 7, steps: ['read'], reflection: 'private words' }).select());
   await ok(mina.db.from('preferences').insert({ id: randomUUID(), data: { promise: 'secret' } }).select());
-  circle = await ok(mina.db.rpc('create_circle', { p_name: 'The Sibling Club' })) as string;
+  circle = await ok(mina.db.rpc('create_circle', { p_name: 'The Sibling Club', p_approval: false })) as string;
   code = await ok(mina.db.rpc('create_invite', { p_circle: circle })) as string;
 });
 
@@ -176,15 +176,11 @@ describe('leaving', () => {
   });
   test('deleting an account removes the login and every row', async () => {
     await ok(mina.db.rpc('delete_my_account'));
-    expect((await client().auth.signInWithPassword({ email: mina.email, password: 'correct-horse-battery' })).error).not.toBeNull();
-
-    const pg = new Client({ connectionString: process.env.TEST_DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' });
-    await pg.connect();
-    const cols = await pg.query(`select table_name, column_name from information_schema.columns where table_schema = 'public' and data_type = 'uuid' and column_name in ('user_id','author_id','created_by','reporter_id','blocker_id','blocked_id') union select 'profiles','id'`);
-    for (const { table_name, column_name } of cols.rows) {
-      const { rows } = await pg.query(`select count(*)::int n from public.${table_name} where ${column_name} = $1`, [mina.id]);
-      expect([table_name, rows[0].n]).toEqual([table_name, 0]);
+    expect((await client().auth.signInWithPassword({ email: addressOf(mina.key), password: mina.key })).error).not.toBeNull();
+    const cols = await sql<{ table_name: string; column_name: string }>(`select table_name, column_name from information_schema.columns where table_schema = 'public' and data_type = 'uuid' and column_name in ('user_id','author_id','created_by','reporter_id','blocker_id','blocked_id') union select 'profiles','id'`);
+    for (const { table_name, column_name } of cols) {
+      const rows = await sql<{ n: number }>(`select count(*)::int n from public.${table_name} where ${column_name} = $1`, [mina.id]);
+      expect([table_name, rows[0]!.n]).toEqual([table_name, 0]);
     }
-    await pg.end();
   });
 });

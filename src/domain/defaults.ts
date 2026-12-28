@@ -1,7 +1,7 @@
 import type { Category, Kind, Preferences, Recurrence, TimeOfDay, Tracking } from './types';
 
 export const defaultPreferences: Preferences = {
-  onboarded: false, name: '', avatar: null, wordOfYear: '', promise: '',
+  onboarded: false, keySaved: false, name: '', avatar: null, wordOfYear: '', promise: '',
   theme: 'becoming', followSeasons: false, appearance: 'system', accent: null, motion: 'system', haptics: true,
   todayView: 'timeline', todayHidden: [], todayOrder: ['worship', 'quran', 'actions', 'circles'],
   faith: { enabled: true, place: null, method: 'NorthAmerica', asr: 'standard', adjust: {}, extras: [] },

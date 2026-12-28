@@ -1,24 +1,32 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { randomUUID } from 'node:crypto';
-import { codeFor } from '../mail';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { Client } from 'pg';
+import { addressOf, newKey } from '../../src/domain/codes';
 
 // The local stack's public defaults. They only work against `supabase start` on this machine.
 export const URL = process.env.TEST_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 export const KEY = process.env.TEST_SUPABASE_KEY ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
 
-export interface Person { id: string; email: string; db: SupabaseClient }
+export const DB = process.env.TEST_DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+export interface Person { id: string; key: string; db: SupabaseClient }
 
 export function client(): SupabaseClient {
   return createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 }
-export async function person(name: string): Promise<Person> {
-  const db = client();
-  const email = `${name.toLowerCase()}-${randomUUID()}@example.test`;
-  const { data, error } = await db.auth.signUp({ email, password: 'correct-horse-battery', options: { data: { display_name: name } } });
-  if (error || !data.user) throw error ?? new Error('no user');
-  const code = await codeFor(email, 'Your confirmation code');
-  await ok(db.auth.verifyOtp({ email, token: code, type: 'signup' }));
-  return { id: data.user.id, email, db };
+/** Runs one line the way the owner of the server does in the SQL Editor. */
+export async function sql<T>(query: string, values: unknown[] = []): Promise<T[]> {
+  const pg = new Client({ connectionString: DB });
+  await pg.connect();
+  try { return (await pg.query(query, values)).rows as T[]; } finally { await pg.end(); }
+}
+export const firstCode = async () => (await sql<{ code: string }>('select private.first_code() as code'))[0]!.code;
+export const signUp = (db: SupabaseClient, name: string, code: string | undefined, key = newKey(randomBytes)) =>
+  db.auth.signUp({ email: addressOf(key), password: key, options: { data: { display_name: name, code } } });
+export async function person(name: string, code?: string): Promise<Person> {
+  const db = client(), key = newKey(randomBytes);
+  const { data, error } = await signUp(db, name, code ?? (await firstCode()), key);
+  if (error || !data.session) throw error ?? new Error('no session');
+  return { id: data.session.user.id, key, db };
 }
 export async function ok<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {
   const { data, error } = await p;

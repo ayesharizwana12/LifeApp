@@ -13,6 +13,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { usePreferences, useRecords } from '@/data/records';
 import { start } from '@/data/session';
+import { SaveKey } from '@/features/SaveKey';
 import { AppTheme, useTheme } from '@/theme';
 import { ToastHost } from '@/ui';
 
@@ -70,6 +71,7 @@ function Navigator() {
           <Stack.Screen name="settings/appearance" /><Stack.Screen name="settings/avatar" /><Stack.Screen name="settings/categories" /><Stack.Screen name="settings/today" /><Stack.Screen name="settings/privacy" /><Stack.Screen name="settings/faith" /><Stack.Screen name="settings/profile" /><Stack.Screen name="settings/sources" />
         </Stack.Protected>
       </Stack>
+      <SaveKey />
     </>
   );
 }

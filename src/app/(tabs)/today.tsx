@@ -17,7 +17,7 @@ import { timesOfDay, useCategories, useDay, useToday, type Action } from '@/feat
 import { AvatarBust } from '@/scene/Avatar';
 import { Scene } from '@/scene/Scene';
 import { radius, space, swatch, useTheme } from '@/theme';
-import { Button, Empty, Icon, IconButton, Panel, Press, Row, Screen, Section, SyncNote, T, Tabs, useToast } from '@/ui';
+import { Button, Empty, Icon, IconButton, KeyNote, Panel, Press, Row, Screen, Section, SyncNote, T, Tabs, useToast } from '@/ui';
 
 const views: { value: Preferences['todayView']; label: string }[] = [{ value: 'timeline', label: 'Time' }, { value: 'category', label: 'Area' }, { value: 'priority', label: 'Priority' }, { value: 'checklist', label: 'List' }];
 
@@ -55,7 +55,7 @@ export default function Today() {
           <IconButton icon="chart" label="Insights" onPress={() => router.push('/insights')} color={c.soft} />
           <IconButton icon="gear" label="Arrange Today" onPress={() => router.push('/settings/today')} color={c.soft} />
         </View>
-        <SyncNote />
+        <SyncNote /><KeyNote />
         {order.map(k => widgets[k])}
         <View style={{ height: 40 }} />
       </Screen>

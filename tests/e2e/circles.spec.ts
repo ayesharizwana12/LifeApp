@@ -1,9 +1,9 @@
 import { addHabit, button, device, expect, field, nav, signUp, synced, tab, test, text, tick } from './app';
 
 test('two siblings: circle, code, shared achievement, like, comment, challenge, and private things stay private', async ({ page: a, browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const b = await device(browser), z = await device(browser);
-  await Promise.all([signUp(a, 'Aisha'), signUp(b, 'Yusuf'), signUp(z, 'Stranger')]);
+  await signUp(a, 'Aisha');
   await addHabit(a, 'Weekly swim');
   await addHabit(a, 'Therapy homework');
   await tick(a, 'Weekly swim').click();
@@ -17,16 +17,27 @@ test('two siblings: circle, code, shared achievement, like, comment, challenge, 
   await button(a, 'Make an invitation code').click();
   const code = (await a.getByTestId('invite-code').textContent())!;
 
-  await nav(b, 'circles');
-  await button(b, 'Join with a code').click();
-  await field(b, 'Invitation code').fill('WRONG-CODE');
-  await button(b, 'Join').click();
-  await expect(b.getByText(/That code does not work/)).toBeVisible();
-  await field(b, 'Invitation code').fill(code.toLowerCase());
-  await button(b, 'Join').click();
+  // Yusuf joins from the welcome screen. A stranger who got hold of the same code can only knock.
+  await Promise.all([signUp(b, 'Yusuf', code.toLowerCase()), signUp(z, 'Not family', code)]);
+  for (const p of [b, z]) {
+    await nav(p, 'circles');
+    await expect(text(p, 'Waiting to be let in')).toBeVisible();
+    await expect(p.getByText('The siblings')).toHaveCount(0);
+  }
+  await expect(button(a, 'Accept Yusuf')).toBeVisible({ timeout: 25_000 });
+  await button(a, 'Decline Not family').click();
+  await button(a, 'Accept Yusuf').click();
+  await button(b, /^The siblings/, false).click({ timeout: 25_000 });
   await expect(b.getByText('2 people')).toBeVisible();
 
-  await a.goto('/today');
+  // Someone who is already in can use a code too, and a wrong one says so.
+  await nav(z, 'circles');
+  await button(z, 'Join with a code').click();
+  await field(z, 'Invitation code').fill('WRONG-CODE');
+  await button(z, 'Join').click();
+  await expect(z.getByText(/That code does not work/)).toBeVisible();
+
+  await a.goto('./today');
   await button(a, 'Open Weekly swim').click();
   await button(a, 'Share with a circle').click();
   await a.getByRole('radio', { name: 'Full progress' }).click();
@@ -76,7 +87,7 @@ test('two siblings: circle, code, shared achievement, like, comment, challenge, 
   await expect(z.getByText('Weekly swim')).toHaveCount(0);
 
   // Sharing stops the moment it is switched off.
-  await nav(a, 'me').catch(() => a.goto('/me'));
+  await nav(a, 'me').catch(() => a.goto('./me'));
   await button(a, 'Privacy and your data').click();
   await button(a, 'Stop sharing Weekly swim').click();
   await expect(a.getByText(/No goals are shared/)).toBeVisible();

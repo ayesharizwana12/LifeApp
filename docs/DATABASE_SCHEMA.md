@@ -45,11 +45,16 @@ erDiagram
 
 - `goal_shares` is the only bridge from personal data. Constraints refuse an amount on a percentage or milestone share.
 - `circle_invites` keeps only a hash of each code. The hash cannot be read through the API.
+- `private.start_codes` holds hashes of codes for someone who joins without a circle, which is how the first person gets in.
 - `challenge_entries` can be read only by the person who wrote them. Others get a total from `challenge_totals`.
 
 ## Functions the app calls
 
-`create_circle`, `create_invite`, `revoke_invite`, `join_circle`, `decide_join_request`, `leave_circle`, `remove_member`, `set_member_role`, `delete_circle`, `pin_post`, `challenge_totals`, `delete_my_account`. Each checks the caller. Helpers used by the rules live in a `private` schema that the API does not expose.
+`check_code` (the only one that works before joining), `create_circle`, `create_invite`, `revoke_invite`, `join_circle`, `decide_join_request`, `leave_circle`, `remove_member`, `set_member_role`, `delete_circle`, `pin_post`, `challenge_totals`, `delete_my_account`. Each checks the caller. Helpers used by the rules live in a `private` schema that the API does not expose.
+
+## Joining
+
+A trigger on `auth.users` runs inside every sign-up. It takes one use of the code, makes the profile and the circle membership (waiting, if the circle asks for approval), or refuses the whole sign-up. The code is then removed from the person's details.
 
 ## Changing it
 

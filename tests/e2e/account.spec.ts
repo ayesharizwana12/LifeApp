@@ -1,15 +1,19 @@
-import { codeFor } from '../mail';
-import { addHabit, button, device, expect, field, fillSignUp, nav, newEmail, signIn, signUp, startOnDevice, synced, tab, test, text, tick } from './app';
+import { firstCode, person, sql } from '../backend/helpers';
+import { addHabit, button, device, expect, field, join, nav, onboard, open, pastInstall, saveKey, signUp, startOnDevice, synced, tab, test, text, tick, useKey } from './app';
 
-test('sign up, onboarding, first goal, complete, undo, and everything is there after a restart', async ({ page: p }) => {
-  await p.goto('/');
-  await button(p, 'Create account').click();
+test('join, onboarding, first goal, complete, undo, and everything is there after a restart', async ({ page: p }) => {
+  await open(p);
+  await button(p, 'Join with a code').click();
+  await field(p, 'Code').fill('ABC');
+  await button(p, 'Join').click();
+  await expect(text(p, 'A code has 10 letters and numbers')).toBeVisible();
+  await field(p, 'Code').fill('ABCDE-FGHJK');
   await field(p, 'Name').fill('Aminah');
-  await field(p, 'Email').fill('not an email');
-  await field(p, 'Password').fill('short');
-  await button(p, 'Create account').click();
-  await expect(text(p, 'Use at least 10 characters')).toBeVisible();
-  await fillSignUp(p, 'Aminah', newEmail('aminah'));
+  await button(p, 'Join').click();
+  await expect(text(p, /^That code does not work/)).toBeVisible();
+  await field(p, 'Code').fill((await firstCode()).toLowerCase());
+  await button(p, 'Join').click();
+  await saveKey(p);
   await expect(text(p, 'Choose your world')).toBeVisible();
   await p.getByRole('radio', { name: /^Harvest/ }).click();
   await button(p, 'Continue').click();
@@ -36,25 +40,29 @@ test('sign up, onboarding, first goal, complete, undo, and everything is there a
   await expect(text(p, 'Steady')).toBeVisible();
 });
 
-test('tracking works offline, survives a restart offline, and reaches a second device', async ({ page: p, context, browser }) => {
-  const email = await signUp(p, 'Bilal');
-  await addHabit(p, 'Stretch');
-  await synced(p);
-  // The page itself has to stay loadable, so only the server is cut off.
-  await context.route('**/127.0.0.1:54321/**', r => r.abort('internetdisconnected'));
-  await tick(p, 'Stretch').click();
-  await addHabit(p, 'Read at night');
-  await expect(text(p, /^Offline\. \d+ changes saved on this phone\./)).toBeVisible();
-  await p.reload();
-  await expect(tick(p, 'Stretch')).toBeChecked();
-  await expect(tick(p, 'Read at night')).toBeVisible();
-  await context.unroute('**/127.0.0.1:54321/**');
-  await p.evaluate(() => window.dispatchEvent(new Event('online')));
-  await synced(p);
-  const second = await device(browser);
-  await signIn(second, email);
-  await expect(tick(second, 'Stretch')).toBeChecked();
-  await expect(tick(second, 'Read at night')).toBeVisible();
+test.describe(() => {
+  // Safari's engine does not let a test cut off the server while the service worker runs. website.spec.ts tests the two together.
+  test.use({ serviceWorkers: 'block' });
+  test('tracking works offline, survives a restart offline, and reaches a second device', async ({ page: p, context, browser }) => {
+    const key = await signUp(p, 'Bilal');
+    await addHabit(p, 'Stretch');
+    await synced(p);
+    // The page itself has to stay loadable, so only the server is cut off.
+    await context.route('**/127.0.0.1:54321/**', r => r.abort('internetdisconnected'));
+    await tick(p, 'Stretch').click();
+    await addHabit(p, 'Read at night');
+    await expect(text(p, /^Offline\. \d+ changes saved on this phone\./)).toBeVisible();
+    await p.reload();
+    await expect(tick(p, 'Stretch')).toBeChecked();
+    await expect(tick(p, 'Read at night')).toBeVisible();
+    await context.unroute('**/127.0.0.1:54321/**');
+    await p.evaluate(() => window.dispatchEvent(new Event('online')));
+    await synced(p);
+    const second = await device(browser);
+    await useKey(second, key);
+    await expect(tick(second, 'Stretch')).toBeChecked();
+    await expect(tick(second, 'Read at night')).toBeVisible();
+  });
 });
 
 test('a numeric goal and a result: log, correct, delete, progress', async ({ page: p }) => {
@@ -94,30 +102,27 @@ test('a numeric goal and a result: log, correct, delete, progress', async ({ pag
   await expect(text(p, '50%')).toBeVisible();
 });
 
-test('a guest keeps everything when they create an account', async ({ page: p }) => {
+test('a guest keeps everything when they join', async ({ page: p }) => {
   await startOnDevice(p);
   await addHabit(p, 'Call Nani');
   await tick(p, 'Call Nani').click();
   await nav(p, 'circles');
-  await button(p, 'Create an account').click();
-  await button(p, 'Create account').click();
-  await fillSignUp(p, 'Hana', newEmail('hana'));
+  await button(p, 'I have a code or a key').click();
+  await join(p, 'Hana');
   await expect(tick(p, 'Call Nani')).toBeChecked();
   await synced(p);
 });
 
-test('wrong password, password reset with a code, sign out clears the device', async ({ page: p }) => {
-  const email = await signUp(p, 'Dawud');
+test('sign out clears the phone, a wrong key fails, the right one brings everything back', async ({ page: p }) => {
+  const key = await signUp(p, 'Dawud');
   await addHabit(p, 'Private thing');
   await synced(p);
   await nav(p, 'me');
-  await button(p, /^Name, promise and account/, false).click();
+  await button(p, /^Name, promise and key/, false).click();
   await button(p, 'Sign out').click();
-  await button(p, 'Sign in').click();
-  await field(p, 'Email').fill(email);
-  await field(p, 'Password').fill('wrong-wrong-wrong');
-  await button(p, 'Sign in').click();
-  await expect(text(p, 'That email and password do not match an account.')).toBeVisible();
+  await button(p, 'Sign out').click();
+  await pastInstall(p);
+  await button(p, 'I have a key').click();
   const stored = await p.evaluate(async () => {
     const out: unknown[] = [];
     for (const { name } of await indexedDB.databases()) {
@@ -128,11 +133,12 @@ test('wrong password, password reset with a code, sign out clears the device', a
     return JSON.stringify(out) + JSON.stringify({ ...localStorage });
   });
   expect(stored).not.toContain('Private thing');
-  await button(p, 'Forgot password').click();
-  await button(p, 'Send code').click();
-  await field(p, 'Code from the email').fill(await codeFor(email, 'Your password code'));
-  await field(p, 'New password').fill('a-brand-new-passphrase');
-  await button(p, 'Save password').click();
+  expect(stored).not.toContain(key);
+  await field(p, 'Your key').fill(key.slice(0, 7) + 'WRPNGWRPNGWRPN');
+  await button(p, 'Open my account').click();
+  await expect(text(p, /^That key does not work/)).toBeVisible();
+  await field(p, 'Your key').fill(key.toLowerCase().replace(/-/g, ' '));
+  await button(p, 'Open my account').click();
   await expect(tick(p, 'Private thing')).toBeVisible();
 });
 
@@ -170,4 +176,54 @@ test('own areas, appearance, avatar, Today layout and routines are kept', async 
   await expect(p.getByText("Today's Quran quest")).toBeHidden();
   await nav(p, 'me');
   await expect(button(p, 'Appearance, Bloom')).toBeVisible();
+});
+
+test('a lost phone: a new key from the server owner opens the account and closes the old phone, which keeps its data', async ({ page: p, browser }) => {
+  const name = `Maryam ${Date.now()}`;
+  await signUp(p, name);
+  await addHabit(p, 'Water the plants');
+  await synced(p);
+  const [{ key }] = await sql<{ key: string }>('select private.new_key_for($1) as key', [name]) as [{ key: string }];
+  const second = await device(browser);
+  await useKey(second, key);
+  await expect(tick(second, 'Water the plants')).toBeVisible();
+
+  // The old phone finds out when its hour-long pass runs out. Ending the pass here stands in for that hour.
+  await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.includes('auth-token')) { const s = JSON.parse(localStorage[k] as string) as { expires_at: number }; s.expires_at = 1; localStorage[k] = JSON.stringify(s); } });
+  await p.reload();
+  await expect(tick(p, 'Water the plants')).toBeVisible();
+  await expect(text(p, /^This phone was signed out of your account/)).toBeVisible();
+  await nav(p, 'me');
+  await button(p, /^Name, promise and key/, false).click();
+  await field(p, 'Your key').fill(await otherKey());
+  await button(p, 'Open my account').click();
+  await expect(text(p, /^That key belongs to someone else/)).toBeVisible();
+  await field(p, 'Your key').fill(key);
+  await button(p, 'Open my account').click();
+  await synced(p);
+});
+const otherKey = async () => (await person('Somebody')).key;
+
+test('without a saved key the app keeps asking, and a new key replaces the old one', async ({ page: p, browser }) => {
+  await open(p);
+  await button(p, 'Join with a code').click();
+  await field(p, 'Code').fill(await firstCode());
+  await field(p, 'Name').fill('Zayd');
+  await button(p, 'Join').click();
+  const lost = (await p.getByTestId('key').textContent())!;
+  await expect(p.getByText('Choose your world')).toBeAttached();
+  // The app is closed before the key was written down.
+  await p.reload();
+  await onboard(p);
+  await button(p, 'Save your key').click();
+  await button(p, 'Make a key').click();
+  const key = await saveKey(p);
+  expect(key.slice(0, 6)).toBe(lost.slice(0, 6));
+  await expect(button(p, 'Sign out')).toBeVisible();
+  const second = await device(browser);
+  await useKey(second, lost);
+  await expect(text(second, /^That key does not work/)).toBeVisible();
+  await field(second, 'Your key').fill(key);
+  await button(second, 'Open my account').click();
+  await expect(second.getByText('Nothing is planned yet')).toBeVisible();
 });

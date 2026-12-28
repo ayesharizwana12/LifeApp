@@ -44,6 +44,8 @@ export interface QuranSession extends Base {
 export type MethodId = 'NorthAmerica' | 'MuslimWorldLeague' | 'Egyptian' | 'Karachi' | 'UmmAlQura' | 'Dubai' | 'MoonsightingCommittee' | 'Kuwait' | 'Qatar' | 'Singapore' | 'Turkey' | 'Tehran';
 export interface Preferences {
   onboarded: boolean;
+  /** Whether this person says they kept their key. The key itself is never stored. */
+  keySaved: boolean;
   /** Name and avatar live here so they work offline; the sync copies them to the profile that circles can see. */
   name: string; avatar: unknown;
   wordOfYear: string; promise: string;

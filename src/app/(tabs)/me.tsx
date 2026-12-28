@@ -4,7 +4,7 @@ import { usePreferences, useRecords } from '@/data/records';
 import { readAvatar } from '@/domain/avatar';
 import { AvatarBust } from '@/scene/Avatar';
 import { space, useTheme } from '@/theme';
-import { Panel, Row, Screen, Section, SyncNote, T } from '@/ui';
+import { KeyNote, Panel, Row, Screen, Section, SyncNote, T } from '@/ui';
 
 export default function Me() {
   const { c, theme } = useTheme();
@@ -17,10 +17,10 @@ export default function Me() {
         <AvatarBust a={readAvatar(p.avatar)} size={112} label="Your avatar" />
         <View style={{ flex: 1, paddingBottom: space.m }}><T v="hero">{p.name || 'You'}</T><T color={c.soft}>{mode === 'guest' ? 'On this device only' : sync === 'synced' ? 'Everything is saved to your account' : sync === 'offline' ? 'Offline' : 'Saving to your account'}</T></View>
       </View>
-      <SyncNote />
+      <SyncNote /><KeyNote />
       {p.wordOfYear || p.promise ? <View style={{ gap: space.xs, borderLeftWidth: 2, borderColor: c.lamp, paddingLeft: space.l }}>{p.wordOfYear ? <T v="title">{p.wordOfYear}</T> : null}{p.promise ? <T>{p.promise}</T> : null}</View> : null}
       <Section title="You"><Panel>
-        <Row icon="person" title={mode === 'guest' ? 'Name and account' : 'Name, promise and account'} detail={mode === 'guest' ? 'Create an account to join circles' : null} onPress={() => router.push('/settings/profile')} />
+        <Row icon="person" title={mode === 'guest' ? 'Join your family' : 'Name, promise and key'} detail={mode === 'guest' ? 'Enter a code or your key' : p.keySaved ? null : 'Save your key so you can get back in'} onPress={() => router.push('/settings/profile')} />
         <Row icon="brush" title="Avatar" onPress={() => router.push('/settings/avatar')} last />
       </Panel></Section>
       <Section title="Your app"><Panel>

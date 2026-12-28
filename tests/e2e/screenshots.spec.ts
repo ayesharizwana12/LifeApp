@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { person, ok, type Person } from '../backend/helpers';
-import { button, device, expect, field, signIn, tab, text } from './app';
+import { button, device, expect, field, useKey, tab, text } from './app';
 import { test, type Page } from '@playwright/test';
 
 /** Not a check: draws the screens with believable data for a visual review. SCREENSHOTS=folder npx playwright test screenshots */
@@ -49,9 +49,9 @@ test('screens', async ({ browser }) => {
 
   const p = await device(browser), b = await device(browser), c = await device(browser);
   const shot = async (page: Page, name: string, full = false) => { await page.waitForTimeout(500); await page.screenshot({ path: `${out}/${name}.png`, fullPage: full }); };
-  const visit = async (page: Page, path: string, name: string) => { await page.goto(path); await page.waitForTimeout(700); await shot(page, name); };
+  const visit = async (page: Page, path: string, name: string) => { await page.goto(`.${path}`); await page.waitForTimeout(700); await shot(page, name); };
   const scroll = async (page: Page, y: number) => { await page.mouse.move(200, 500); await page.mouse.wheel(0, y); await page.waitForTimeout(300); };
-  await Promise.all([signIn(p, a.email), signIn(b, y.email), signIn(c, m.email)]);
+  await Promise.all([useKey(p, a.key), useKey(b, y.key), useKey(c, m.key)]);
   await expect(text(p, 'Salah')).toBeVisible(); await expect(text(b, 'Salah')).toBeVisible(); await expect(text(c, 'Salah')).toBeVisible();
   const id = (await a.db.from('goals').select('id, title')).data!;
   const of = (t: string) => `/goal/${id.find(g => g.title === t)!.id as string}`;
@@ -65,7 +65,7 @@ test('screens', async ({ browser }) => {
       await visit(p, '/journey', 'journey'); await visit(p, '/me', 'me'); await visit(p, '/goal/new', 'goal-new');
     })(),
     (async () => {
-      await b.goto('/settings/appearance'); await b.getByRole('radio', { name: 'Dark', exact: true }).click(); await visit(b, '/today', 'dark-today');
+      await b.goto('./settings/appearance'); await b.getByRole('radio', { name: 'Dark', exact: true }).click(); await visit(b, '/today', 'dark-today');
       await visit(b, `/circle/${circle}`, 'dark-circle'); await visit(b, `/post/${post}`, 'dark-post'); await visit(b, '/faith', 'dark-faith'); await visit(b, '/insights', 'dark-insights'); await visit(b, '/quran/67', 'dark-reader');
       await visit(b, `/circle/manage?id=${circle}`, 'dark-manage'); await visit(b, '/settings/appearance', 'appearance');
     })(),

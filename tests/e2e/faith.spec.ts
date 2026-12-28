@@ -61,7 +61,7 @@ test('reader: find a surah, right to left, bookmark kept', async ({ page: p }) =
   await button(p, /^Surah 67/, false).click();
   await expect(p.locator('[lang=ar]').first()).toHaveCSS('direction', 'rtl');
   await button(p, 'Bookmark ayah 1').click();
-  await p.goto('/quran');
+  await p.goto('./quran');
   await tab(p, 'Saved');
   await button(p, 'Al-Mulk, ayah 1').click();
   await expect(button(p, 'Remove bookmark from ayah 1')).toBeVisible();

@@ -20,7 +20,7 @@
 
 | # | Criterion | How it was checked |
 | --- | --- | --- |
-| 1 | Register and sign in | Browser, including the emailed code and password reset |
+| 1 | Register and sign in | Browser and server. Changed by the owner: a shared code and a name replace email and password |
 | 2 | Customizable profile | Browser |
 | 3 | Light or dark, and a palette | Browser |
 | 4 | Custom life areas | Browser |

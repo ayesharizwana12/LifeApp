@@ -1,10 +1,11 @@
 # Implementation status
 
-As of 28 December 2026, version 0.1.0. "Working" means used and tested in a browser at phone size against a local server. **Nothing has run on a physical phone, no server is hosted, and no app has been built or published.**
+As of 28 December 2026, version 0.1.0. "Working" means used and tested in Chrome and in Safari's engine at phone size, against a local server. **Nothing has run on a physical phone, and no app has been built or published.**
 
 ## Working
 
-- **Account:** sign up with an emailed code, sign in, reset password, sign out, delete, export. On-device mode without an account, and moving that data into an account later.
+- **Getting in:** join with a code and a name, a personal key for the next phone, a new key when needed, sign out, delete, export. On-device mode without joining, and keeping that data when joining later.
+- **Website:** can be added to the Home Screen, opens and works without a connection.
 - **Onboarding:** theme, avatar, word of the year, promise, areas, first goals, faith choices. Everything can be skipped and changed later.
 - **Today:** greeting, scene, progress, Salah, Quran quest, goals by time, area, priority or list, routines, swipe actions, undo, circle news. Sections can be hidden and moved.
 - **Goals:** habits, tasks and results. Yes/no, counts, minutes, amounts, measurements. Daily, chosen weekdays, times per week, every few days, monthly, once. Linked goals, excused days, editing earlier days.
@@ -24,7 +25,7 @@ As of 28 December 2026, version 0.1.0. "Working" means used and tested in a brow
 | Prayer times | Chosen from a city list. No use of the phone's location, no reminders |
 | Quran pathways | Three. The others are listed in the app as unavailable, with the reason |
 | Dashboard | Hide and reorder. No resizing and no "quest" view |
-| Invitations | Codes. No links, since these need a web domain |
+| Invitations | Codes. A link cannot carry the code into a Home Screen app on iPhone, so it is typed or pasted there |
 | Conflicts | The losing version is kept on the device, but there is no screen to view it |
 | Moderation | Reports and removal. No muting |
 | Privacy levels | Per circle and per goal. No sharing with one selected person |
@@ -43,10 +44,8 @@ Reminders, photos, journaling, vision board, timers, checklists inside a goal, f
 
 | What | For |
 | --- | --- |
-| A Supabase project | Accounts and circles outside the development machine |
-| An email sender (SMTP) | Sign-up codes for anyone who is not on the Supabase team |
-| An Expo account | Building the app |
-| Apple Developer Program | Any iPhone |
+| The steps in the README | Setting up the Supabase project and publishing the website |
+| Apple Developer Program | Only for a real iPhone app |
 | Google Play developer account | Only for Play distribution |
 | Final name and identifiers | Before the first store upload |
 

@@ -54,9 +54,12 @@ Circles never read personal tables. When someone shares a goal, the app writes a
 | No separate sync product | One small tested module covers this need, with no extra service to pay for |
 | Goal targets are versioned by date | Changing a target does not rewrite past days |
 | The Quran is bundled | Works offline, costs nothing to serve, and can be checked against a checksum |
-| Codes instead of email links | No web domain is needed, and it works the same in every build |
+| A code to join and a key to come back, no email or password | The family asked for it, and it needs no email service. Supabase Auth still makes a real login for each person: the key is the password, and the address is made up from its first six characters. So every access rule works by person, as before |
+| The code is checked by a trigger on the login table | No account can exist without a working code, even if a setting is wrong. There is no separate server function to run |
+| Only the server's owner can replace a lost key | A circle admin who could do it in the app could open a sibling's private records. The owner of the Supabase project can already read the database, so this adds no new power |
+| GitHub Pages | Free, no extra account and no access token. The website is only files |
 | Drawn scene instead of a 3D engine | Small and quick to start. The avatar is saved as settings, so a later 3D version can use the same choices |
-| Web build | Exists for testing and previews. The product is the phone app |
+| Website on the Home Screen first | Everyone has an iPhone, and a real iPhone app needs a paid Apple membership. The same code still builds the phone app |
 
 ## Main dependencies
 

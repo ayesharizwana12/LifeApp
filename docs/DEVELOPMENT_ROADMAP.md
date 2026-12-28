@@ -13,13 +13,13 @@ Each phase starts after the one before it has been used for real. The order insi
 
 ## Before Phase 2
 
-1. Host the server and set up email.
-2. Install on at least one iPhone and one older Android phone, and fix what that shows.
+1. Set up the server and publish the website (README).
+2. Add it to the Home Screen of the family's iPhones, and fix what that shows.
 3. Use it as a family for two weeks.
 
 ## What later phases need
 
-- **Reminders:** a development build and push credentials. Texts must not reveal the goal on a locked screen.
+- **Reminders:** web push works for Home Screen apps on iPhone. A real app needs push credentials. Texts must not reveal the goal on a locked screen.
 - **Photos:** private storage with signed links, size limits, and a look at storage cost.
 - **Audio, tafsir, vocabulary:** licences (see CONTENT_SOURCES.md).
 - **AI:** a provider key kept on the server, a monthly limit, and consent. The app must keep working without it.

@@ -194,6 +194,15 @@ export function SyncNote() {
   return <View role="status" style={{ flexDirection: 'row', gap: space.s, alignItems: 'center', backgroundColor: c.sunken, borderRadius: radius.control, padding: space.m }}><Icon name="cloud" size={20} color={c.soft} /><T v="small" style={{ flex: 1 }}>{text}</T></View>;
 }
 
+/** Stays until the person has a way back in. */
+export function KeyNote() {
+  const { c } = useTheme();
+  const router = useRouter();
+  const account = useRecords(s => s.mode === 'account'), { keySaved } = usePreferences();
+  if (!account || keySaved) return null;
+  return <Press label="Save your key" onPress={() => router.push('/settings/profile')}><View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center', backgroundColor: c.sunken, borderRadius: radius.control, padding: space.m }}><Icon name="lock" size={20} color={c.soft} /><T v="small" style={{ flex: 1 }}>You have no key yet. Without one, losing this phone means losing your account. Make one now.</T></View></Press>;
+}
+
 export function Screen({ title, back, right, children, header, refresh, footer, wide }: { title?: string; back?: boolean; right?: ReactNode; children: ReactNode; header?: ReactNode; refresh?: { busy: boolean; run: () => void }; footer?: ReactNode; wide?: boolean }) {
   const { c } = useTheme();
   const inset = useSafeAreaInsets();

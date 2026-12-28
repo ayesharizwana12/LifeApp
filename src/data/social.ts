@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { SharedProgress } from '@/domain/sharing';
 import { today } from '@/domain/dates';
 import { useRecords } from './records';
@@ -44,9 +44,18 @@ export function useCircle(id: string) {
   const all = useCircles();
   return { ...all, data: all.data?.find(c => c.id === id) };
 }
+/** Who is waiting to be let in: this person themselves, and others at the door of circles they look after. */
+export function useWaiting() {
+  const me = useAccount(), qc = useQueryClient();
+  const q = useQuery({ queryKey: ['waiting', me], enabled: !!me, refetchInterval: 20_000, queryFn: () => read<{ circle_id: string; user_id: string }[]>(db().from('circle_members').select('circle_id, user_id').eq('status', 'pending')) });
+  const mine = q.data?.filter(r => r.user_id === me).length ?? 0;
+  const before = useRef(mine);
+  useEffect(() => { if (mine < before.current) void qc.invalidateQueries({ queryKey: ['circles'] }); before.current = mine; }, [mine, qc]);
+  return { mine, atTheDoor: (circle: string) => q.data?.filter(r => r.circle_id === circle && r.user_id !== me).length ?? 0 };
+}
 export function useMembers(circle: string) {
   const me = useAccount();
-  return useQuery({ queryKey: ['members', circle], enabled: !!me, queryFn: () => read<Member[]>(db().from('circle_members').select(`user_id, role, status, joined_at, person:profiles(${person})`).eq('circle_id', circle).order('joined_at')) });
+  return useQuery({ queryKey: ['members', circle], enabled: !!me, refetchInterval: 20_000, queryFn: () => read<Member[]>(db().from('circle_members').select(`user_id, role, status, joined_at, person:profiles(${person})`).eq('circle_id', circle).order('joined_at')) });
 }
 
 type RawPost = Omit<Post, 'likes' | 'comments' | 'liked'> & { post_likes: { count: number }[]; comments: { count: number }[]; mine: { user_id: string }[] };

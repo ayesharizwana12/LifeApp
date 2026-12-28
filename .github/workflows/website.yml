@@ -1,0 +1,42 @@
+# Publishes the website version at https://ayesharizwana12.github.io/LifeApp/ after every change to main.
+# It needs one setting: Settings, Pages, Source: GitHub Actions.
+name: Website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      BASE_PATH: /LifeApp
+      # The address and the publishable key are part of every copy of the website, so they are not secrets.
+      # The rules in the database protect the data. A secret key must never be written here.
+      EXPO_PUBLIC_SUPABASE_URL: https://drnltlziuxlttpaqgbdu.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_4_sei_j1GZXjQmEa8d8fpQ_iaLS3l5W
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - run: npm run build:web
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+      - id: deploy
+        uses: actions/deploy-pages@v5
