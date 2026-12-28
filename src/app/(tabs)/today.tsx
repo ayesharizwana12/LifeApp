@@ -57,6 +57,7 @@ export default function Today() {
         </View>
         <SyncNote />
         {order.map(k => widgets[k])}
+        <View style={{ height: 40 }} />
       </Screen>
       <Press onPress={() => router.push('/goal/new')} label="Add a goal, habit or task" style={{ position: 'absolute', right: 20, bottom: 20, width: 60, height: 60, borderRadius: radius.round, backgroundColor: c.accent, alignItems: 'center' }}><Icon name="plus" size={26} color={c.onAccent} /></Press>
     </View>

@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo-google-fonts/amiri-quran": "^0.4.1",
     "@expo-google-fonts/figtree": "^0.4.1",
     "@expo-google-fonts/marcellus": "^0.4.1",
     "@expo/metro-runtime": "~58.0.19",
@@ -62,7 +61,16 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "jest",
+    "test:backend": "jest -c jest.backend.config.js",
+    "build:web": "expo export -p web --output-dir dist",
+    "serve:web": "node scripts/serve-web.mjs dist 8090",
+    "test:e2e": "playwright test",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset"
   },
   "private": true
 }

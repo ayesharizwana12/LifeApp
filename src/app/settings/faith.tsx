@@ -15,6 +15,7 @@ export default function FaithSettings() {
   const set = (p: Partial<Preferences['faith']>) => setPreferences({ faith: { ...faith, ...p } });
   const [find, setFind] = useState('');
   const [own, setOwn] = useState(false);
+  const [change, setChange] = useState(!faith.place);
   const [methods, setMethods] = useState(false);
   const [place, setPlace] = useState({ name: '', lat: '', lng: '' });
   const lat = Number(place.lat), lng = Number(place.lng);
@@ -24,11 +25,11 @@ export default function FaithSettings() {
   return (
     <Screen back title="Faith and prayer times">
       <Panel><Toggle label="Track daily Salah" value={faith.enabled} onChange={enabled => set({ enabled })} /><Toggle label="Daily Quran quest" value={quran.enabled} onChange={enabled => setPreferences({ quran: { ...quran, enabled } })} /></Panel>
-      <Section title="City">
+      <Section title="City" action={faith.place ? (change ? 'Close' : 'Change') : undefined} onAction={() => setChange(!change)}>
         <T color={c.soft}>{faith.place ? `Times are calculated for ${faith.place.name}.` : 'Choose a city to see prayer times. The app never asks for your location.'}</T>
-        <Field label="Find a city" value={find} onChangeText={setFind} autoCorrect={false} />
-        {found.length ? <Wrap>{found.map(p => <Chip key={p.name} label={p.name} selected={faith.place?.name === p.name} onPress={() => set({ place: p })} />)}</Wrap> : <T color={c.soft}>That city is not in the list. Add it with its coordinates below.</T>}
-        {own ? <View style={{ gap: space.m }}><Field label="Place name" value={place.name} onChangeText={name => setPlace({ ...place, name })} maxLength={40} /><Field label="Latitude" value={place.lat} onChangeText={v => setPlace({ ...place, lat: v })} keyboardType="numbers-and-punctuation" placeholder="43.65" /><Field label="Longitude" value={place.lng} onChangeText={v => setPlace({ ...place, lng: v })} keyboardType="numbers-and-punctuation" placeholder="-79.38" help={`Uses this phone's time zone, ${deviceTimezone()}.`} /><Button title="Use this place" disabled={!valid} onPress={() => { set({ place: { name: place.name.trim(), lat, lng, timeZone: deviceTimezone() } }); setOwn(false); }} /></View> : <Press label="Add another place" onPress={() => setOwn(true)}><T v="label" color={c.accent}>Add another place</T></Press>}
+        {change ? <><Field label="Find a city" value={find} onChangeText={setFind} autoCorrect={false} />
+        {found.length ? <Wrap>{found.map(p => <Chip key={p.name} label={p.name} selected={faith.place?.name === p.name} onPress={() => { set({ place: p }); setChange(false); setFind(''); }} />)}</Wrap> : <T color={c.soft}>That city is not in the list. Add it with its coordinates below.</T>}
+        {own ? <View style={{ gap: space.m }}><Field label="Place name" value={place.name} onChangeText={name => setPlace({ ...place, name })} maxLength={40} /><Field label="Latitude" value={place.lat} onChangeText={v => setPlace({ ...place, lat: v })} keyboardType="numbers-and-punctuation" placeholder="43.65" /><Field label="Longitude" value={place.lng} onChangeText={v => setPlace({ ...place, lng: v })} keyboardType="numbers-and-punctuation" placeholder="-79.38" help={`Uses this phone's time zone, ${deviceTimezone()}.`} /><Button title="Use this place" disabled={!valid} onPress={() => { set({ place: { name: place.name.trim(), lat, lng, timeZone: deviceTimezone() } }); setOwn(false); setChange(false); }} /></View> : <Press label="Add another place" onPress={() => setOwn(true)}><T v="label" color={c.accent}>Add another place</T></Press>}</> : null}
       </Section>
       <Section title="Calculation" action={methods ? 'Close' : 'Change'} onAction={() => setMethods(!methods)}>
         {methods ? <Choices value={faith.method} onChange={method => { set({ method }); setMethods(false); }} options={(Object.keys(methodNames) as MethodId[]).map(value => ({ value, label: methodNames[value] }))} /> : <T>{methodNames[faith.method]}</T>}

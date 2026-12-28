@@ -1,4 +1,3 @@
-import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran/400Regular';
 import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
@@ -17,11 +16,14 @@ import { start } from '@/data/session';
 import { AppTheme, useTheme } from '@/theme';
 import { ToastHost } from '@/ui';
 
+// The Quranic text is written for these King Fahd Complex fonts. Another Arabic font draws some of its vowel marks wrongly.
+const hafs = require('../../assets/fonts/UthmanicHafs_V22.ttf') as number;
+const hafsImala = require('../../assets/fonts/UthmanicHafs_2011.otf') as number;
 void SplashScreen.preventAutoHideAsync();
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } });
 
 export default function Root() {
-  const [fonts, fontError] = useFonts({ AmiriQuran_400Regular, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Marcellus_400Regular });
+  const [fonts, fontError] = useFonts({ UthmanicHafs: hafs, UthmanicHafsImala: hafsImala, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Marcellus_400Regular });
   const [failed, setFailed] = useState<string | null>(null);
   const mode = useRecords(s => s.mode);
   useEffect(() => { start().catch((e: unknown) => setFailed(e instanceof Error ? e.message : String(e))); }, []);

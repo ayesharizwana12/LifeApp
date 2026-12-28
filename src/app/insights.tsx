@@ -39,7 +39,7 @@ export default function Insights() {
         </View>
         <Section title="Completed each week">
           <View role="img" aria-label={`Completed actions per week: ${weeks.map(w => `${format(w.s, { month: 'short', day: 'numeric' })} ${w.n}`).join(', ')}`} style={{ flexDirection: 'row', gap: space.s, alignItems: 'flex-end' }}>
-            {weeks.map(w => <View key={w.s} style={{ flex: 1, alignItems: 'center', gap: 4 }}><T v="small" color={c.soft}>{w.n || ''}</T><View style={{ width: '70%', maxWidth: 34, height: Math.max(3, (w.n / top) * 96), borderTopLeftRadius: 6, borderTopRightRadius: 6, backgroundColor: w.n ? c.lamp : c.line }} /><T v="small" color={c.soft} style={{ fontSize: 12 }}>{format(w.s, { month: 'numeric', day: 'numeric' })}</T></View>)}
+            {weeks.map(w => <View key={w.s} style={{ flex: 1, alignItems: 'center', gap: 4 }}><T v="small" color={c.soft}>{w.n || ''}</T><View style={{ width: '70%', maxWidth: 34, height: Math.max(3, (w.n / top) * 96), borderTopLeftRadius: 6, borderTopRightRadius: 6, backgroundColor: w.n ? c.lamp : c.line }} /><T v="small" color={c.soft} style={{ fontSize: 11 }} numberOfLines={1}>{format(w.s, { month: 'short', day: 'numeric' })}</T></View>)}
           </View>
         </Section>
         <Section title="Sixteen weeks"><Heat day={day} level={d => (counts.get(d) ? counts.get(d)! / max : null)} describe={`Calendar of completed actions. Busiest day: ${max}.`} /></Section>

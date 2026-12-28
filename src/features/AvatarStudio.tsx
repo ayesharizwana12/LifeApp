@@ -41,7 +41,7 @@ export function AvatarStudio({ value: a, onChange }: { value: Avatar; onChange: 
       </> : tab === 'head' ? <>
         <Choices label="Head covering" value={a.cover} options={pick('cover')} onChange={cover => set({ cover })} />
         {a.cover !== 'none' ? <Swatches label="Covering colour" value={a.coverColor} colors={fabrics} onChange={coverColor => set({ coverColor })} /> : null}
-        {covered ? <View style={{ flexDirection: 'row', gap: space.s }}><Icon name="eye" color={c.soft} /><T v="small" color={c.soft} style={{ flex: 1 }}>Your avatar's hair is covered, so hair choices are hidden.</T></View> : <Choices label="Hair" value={a.hair} options={pick('hair')} onChange={hair => set({ hair })} />}
+        {covered ? <View style={{ flexDirection: 'row', gap: space.s }}><Icon name="eye" color={c.soft} /><T v="small" color={c.soft} style={{ flex: 1 }}>Your avatar&apos;s hair is covered, so hair choices are hidden.</T></View> : <Choices label="Hair" value={a.hair} options={pick('hair')} onChange={hair => set({ hair })} />}
         {!covered || a.beard !== 'none' ? <Swatches label="Hair colour" value={a.hairColor} colors={hairColors} onChange={hairColor => set({ hairColor })} /> : null}
       </> : <>
         <Choices label="Outfit" value={a.outfit} options={pick('outfit')} onChange={outfit => set({ outfit })} />

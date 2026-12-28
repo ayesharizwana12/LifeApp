@@ -63,13 +63,16 @@ export function ActionRow({ a, day, color, last, compact }: { a: Action; day: Da
     </View>
   );
   if (compact) return row;
-  const reveal = (text: string, side: 'left' | 'right') => () => <View style={{ backgroundColor: c.tint, justifyContent: 'center', paddingHorizontal: space.l, alignItems: side === 'left' ? 'flex-start' : 'flex-end' }}><T v="label" color={c.accent}>{text}</T></View>;
   return (
-    <Swipeable ref={swipe} friction={2} leftThreshold={64} rightThreshold={64} renderLeftActions={reveal(done ? 'Reopen' : 'Done', 'left')} renderRightActions={reveal(excused ? 'Not excused' : 'Excuse', 'right')}
+    <Swipeable ref={swipe} friction={2} leftThreshold={64} rightThreshold={64} renderLeftActions={() => <Reveal text={done ? 'Reopen' : 'Done'} />} renderRightActions={() => <Reveal text={excused ? 'Not excused' : 'Excuse'} end />}
       onSwipeableOpen={dir => { swipe.current?.close(); if (String(dir) === 'right') tap(); else if (!done) rest(); }}>
       {row}
     </Swipeable>
   );
+}
+function Reveal({ text, end }: { text: string; end?: boolean }) {
+  const { c } = useTheme();
+  return <View style={{ backgroundColor: c.tint, justifyContent: 'center', paddingHorizontal: space.l, alignItems: end ? 'flex-end' : 'flex-start' }}><T v="label" color={c.accent}>{text}</T></View>;
 }
 const suggest = (target: number) => [...new Set([Math.max(1, Math.round(target / 4)), Math.max(1, Math.round(target / 2)), target])].filter(n => n <= target);
 
@@ -82,8 +85,8 @@ export function LogAmount({ unit, suggestions, onLog }: { unit: string | null; s
     <View style={{ gap: space.s }}>
       {suggestions.length ? <Wrap>{suggestions.map(s => <Chip key={s} role="checkbox" label={`+${s.toLocaleString()}`} selected={false} onPress={() => onLog(s)} />)}</Wrap> : null}
       <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
-        <TextInput value={text} onChangeText={setText} keyboardType="decimal-pad" accessibilityLabel={`Amount${unit ? ` in ${unit}` : ''}`} placeholder="Other" placeholderTextColor={c.soft} onSubmitEditing={() => { if (ok) onLog(Math.round(n * 100) / 100); }}
-          style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: c.line, borderRadius: radius.control, paddingHorizontal: 14, color: c.ink, fontFamily: fonts.body, fontSize: 16, backgroundColor: c.bg }} />
+        <TextInput value={text} onChangeText={setText} keyboardType="decimal-pad" accessibilityLabel={`Amount${unit ? ` in ${unit}` : ''}`} placeholder={suggestions.length ? 'Other' : 'Amount'} placeholderTextColor={c.soft} onSubmitEditing={() => { if (ok) onLog(Math.round(n * 100) / 100); }}
+          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: c.line, borderRadius: radius.control, paddingHorizontal: 14, color: c.ink, fontFamily: fonts.body, fontSize: 16, backgroundColor: c.bg }} />
         {unit ? <T color={c.soft}>{unit}</T> : null}
         <Button title="Add" kind="quiet" disabled={!ok} onPress={() => onLog(Math.round(n * 100) / 100)} />
       </View>

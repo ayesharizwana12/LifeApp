@@ -56,7 +56,7 @@ export const PAGE = 20;
 export function usePosts(circle: string, pages: number) {
   const me = useAccount();
   return useQuery({
-    queryKey: ['posts', circle, pages], enabled: !!me, placeholderData: old => old,
+    queryKey: ['posts', circle, pages], enabled: !!me, refetchInterval: 30_000, placeholderData: old => old,
     queryFn: async () => (await read<RawPost[]>(db().from('posts').select(postColumns).eq('circle_id', circle).eq('mine.user_id', me!).order('pinned_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).range(0, pages * PAGE - 1))).map(shape),
   });
 }
@@ -66,7 +66,7 @@ export function usePost(id: string) {
 }
 export function useComments(post: string) {
   const me = useAccount();
-  return useQuery({ queryKey: ['comments', post], enabled: !!me, queryFn: () => read<Comment[]>(db().from('comments').select(`id, author_id, body, created_at, edited_at, author:profiles!comments_author_id_fkey(${person})`).eq('post_id', post).order('created_at').limit(500)) });
+  return useQuery({ queryKey: ['comments', post], enabled: !!me, refetchInterval: 30_000, queryFn: () => read<Comment[]>(db().from('comments').select(`id, author_id, body, created_at, edited_at, author:profiles!comments_author_id_fkey(${person})`).eq('post_id', post).order('created_at').limit(500)) });
 }
 export function useShares(circle: string) {
   const me = useAccount();
@@ -104,7 +104,8 @@ export function useBlocked() {
   return useQuery({ queryKey: ['blocks', me], enabled: !!me, queryFn: () => read<{ blocked_id: string; person: Person | null }[]>(db().from('blocks').select(`blocked_id, person:profiles!blocks_blocked_id_fkey(${person})`)) });
 }
 
-/** Refreshes a circle when someone else posts, comments or likes. Row rules apply to these messages too. */
+/** Refreshes a circle straight away when someone else posts, comments or likes. Row rules apply to these messages too.
+ * The feed also asks again every 30 seconds, for when this connection is blocked. */
 export function useLiveCircle(circle: string) {
   const qc = useQueryClient();
   const me = useAccount();

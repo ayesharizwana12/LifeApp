@@ -34,7 +34,7 @@ export function PrayerStrip({ day }: { day: Day }) {
                   style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 4 }}>
                   <View style={{ width: 38, height: 38, borderRadius: radius.round, borderWidth: 2, borderColor: on ? c.accent : p === next ? c.accent : c.line, backgroundColor: on ? c.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on ? <Icon name="check" size={18} color={c.onAccent} /> : other ? <Icon name="rest" size={16} color={c.soft} /> : null}</View>
                   <T v="label" style={{ fontSize: 13 }}>{worshipNames[p]}</T>
-                  {times ? <T v="small" color={c.soft} style={{ fontSize: 12, lineHeight: 15 }}>{clock(times[p], faith.place!.timeZone).replace(/\s?([AP])M$/i, '')}</T> : null}
+                  {times ? <T v="small" color={c.soft} style={{ fontSize: 12, lineHeight: 15 }}>{clock(times[p], faith.place!.timeZone).replace(/\s?[ap]\.?m\.?$/i, '')}</T> : null}
                 </Press>
               );
             })}

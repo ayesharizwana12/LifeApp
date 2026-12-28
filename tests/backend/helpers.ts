@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
+import { codeFor } from '../mail';
 
 // The local stack's public defaults. They only work against `supabase start` on this machine.
 export const URL = process.env.TEST_SUPABASE_URL ?? 'http://127.0.0.1:54321';
@@ -15,6 +16,8 @@ export async function person(name: string): Promise<Person> {
   const email = `${name.toLowerCase()}-${randomUUID()}@example.test`;
   const { data, error } = await db.auth.signUp({ email, password: 'correct-horse-battery', options: { data: { display_name: name } } });
   if (error || !data.user) throw error ?? new Error('no user');
+  const code = await codeFor(email, 'Your confirmation code');
+  await ok(db.auth.verifyOtp({ email, token: code, type: 'signup' }));
   return { id: data.user.id, email, db };
 }
 export async function ok<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {

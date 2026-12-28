@@ -26,7 +26,7 @@ export default function Journey() {
     <Screen header={<Scene lit={Math.min(8, reached.length + 1)} height={230} />}>
       <View style={{ gap: space.s }}>
         <T v="hero">{p.wordOfYear || `Your ${year}`}</T>
-        <T color={c.soft}>{done ? `${done.toLocaleString()} ${done === 1 ? 'action' : 'actions'} completed since January. ${365 - daysBetween(first, day)} days are still ahead.` : 'Every action you complete adds to this page.'}</T>
+        <T color={c.soft}>{done ? `${done.toLocaleString()} ${done === 1 ? 'action' : 'actions'} completed since January. ${daysBetween(day, `${year}-12-31`)} days of ${year} are still ahead.` : 'Every action you complete adds to this page.'}</T>
         {p.promise ? <T>{p.promise}</T> : null}
       </View>
       {!all.length ? <Empty title="Your story starts with one goal" body="Add something you want to do or reach." action="Add a goal" onAction={() => router.push('/goal/new')} /> : null}

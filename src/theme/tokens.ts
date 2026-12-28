@@ -66,7 +66,7 @@ export const swatch = (name: string, dark: boolean) => (swatches[name] ?? swatch
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 36 } as const;
 export const radius = { control: 14, panel: 22, round: 999 } as const;
-export const fonts = { display: 'Marcellus_400Regular', body: 'Figtree_400Regular', medium: 'Figtree_500Medium', strong: 'Figtree_600SemiBold', arabic: 'AmiriQuran_400Regular' } as const;
+export const fonts = { display: 'Marcellus_400Regular', body: 'Figtree_400Regular', medium: 'Figtree_500Medium', strong: 'Figtree_600SemiBold', arabic: 'UthmanicHafs', arabicImala: 'UthmanicHafsImala' } as const;
 export const type = {
   hero: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38 },
   title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 31 },

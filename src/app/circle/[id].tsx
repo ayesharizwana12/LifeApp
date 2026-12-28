@@ -96,21 +96,23 @@ function ChallengeItem({ x, day, admin, readOnly }: { x: Challenge; day: string;
   const toast = useToast();
   const me = useRecords(s => s.userId);
   const join = useSocial('joinChallenge'), leave = useSocial('leaveChallenge'), add = useSocial('contribute'), del = useSocial('deleteChallenge');
+  const [menu, setMenu] = useState(false);
+  const canDelete = admin || x.created_by === me;
   const state = day < x.starts_on ? 'soon' : day > x.ends_on ? 'over' : 'on';
   const fail = { onError: (e: unknown) => toast(errorText(e)) };
   const short = (d: string) => format(d, { month: 'short', day: 'numeric' });
   const contribute = (value: number) => add.mutate({ id: x.id, day, value }, { ...fail, onSuccess: () => toast(`Added ${value.toLocaleString()} ${x.unit}`, () => add.mutate({ id: x.id, day, value: -value }, fail)) });
   return (
     <Panel style={{ paddingVertical: space.l, gap: space.m }}>
-      <View><T v="heading">{x.title}</T><T v="small" color={c.soft}>{state === 'soon' ? `Starts ${short(x.starts_on)}` : state === 'over' ? `Ended ${short(x.ends_on)}` : `Until ${short(x.ends_on)}`}, {x.participants === 1 ? '1 person taking part' : `${x.participants} people taking part`}</T></View>
+      <View style={{ flexDirection: 'row' }}><View style={{ flex: 1 }}><T v="heading">{x.title}</T><T v="small" color={c.soft}>{state === 'soon' ? `Starts ${short(x.starts_on)}` : state === 'over' ? `Ended ${short(x.ends_on)}` : `Until ${short(x.ends_on)}`}, {x.participants === 1 ? '1 person taking part' : `${x.participants} people taking part`}</T></View>{canDelete || x.joined ? <IconButton icon={menu ? 'close' : 'more'} label={`Options for ${x.title}`} onPress={() => setMenu(!menu)} color={c.soft} /> : null}</View>
       {x.description ? <T>{x.description}</T> : null}
       <Bar percent={(x.group_total / x.group_target) * 100} label={x.title} />
       <T>{`Together ${x.group_total.toLocaleString()} of ${x.group_target.toLocaleString()} ${x.unit}${x.joined ? `. You added ${x.my_total.toLocaleString()}.` : '.'}`}</T>
       {readOnly || state === 'over' ? null : x.joined ? <>
         {state === 'on' ? <LogAmount unit={x.unit} suggestions={[]} onLog={contribute} /> : null}
-        <Press label="Leave challenge" onPress={() => leave.mutate(x.id, { ...fail, onSuccess: () => toast('You left the challenge') })}><T v="label" color={c.soft}>Leave challenge</T></Press>
       </> : <Button title="Take part" busy={join.isPending} onPress={() => join.mutate(x.id, { ...fail, onSuccess: () => toast('You are taking part') })} />}
-      {admin || x.created_by === me ? <Confirm title="Delete challenge" body="The challenge and everyone's contributions to it are removed." action="Delete" busy={del.isPending} onConfirm={() => del.mutate(x.id, fail)} /> : null}
+      {menu && x.joined && !readOnly && state !== 'over' ? <Button title="Leave challenge" kind="quiet" busy={leave.isPending} onPress={() => leave.mutate(x.id, { ...fail, onSuccess: () => { setMenu(false); toast('You left the challenge'); } })} /> : null}
+      {menu && canDelete ? <Confirm title="Delete challenge" body="The challenge and everyone's contributions to it are removed." action="Delete" busy={del.isPending} onConfirm={() => del.mutate(x.id, fail)} /> : null}
     </Panel>
   );
 }

@@ -26,9 +26,12 @@ export default function Quest() {
   const [id, setId] = useState<string | null>(() => openQuest(day)?.id ?? null);
   const session = useTable('quran_sessions').find(s => s.id === id);
   const [again, setAgain] = useState(false);
-  if (!session) return <Start onStart={() => setId(startQuest(day))} />;
-  if (session.completed_at && !again) return <Done s={session} onAgain={() => setAgain(true)} onMore={() => setId(startQuest(day))} />;
-  return <Steps key={session.id + String(again)} s={session} again={again} onDone={() => setAgain(false)} />;
+  // The record counts as complete before the optional reflection, so the screen keeps its own idea of "still going".
+  const [going, setGoing] = useState(() => !openQuest(day)?.completed_at);
+  const begin = () => { setAgain(false); setGoing(true); setId(startQuest(day)); };
+  if (!session) return <Start onStart={begin} />;
+  if (!going) return <Done s={session} onAgain={() => { setAgain(true); setGoing(true); }} onMore={begin} />;
+  return <Steps key={session.id + String(again)} s={session} again={again} onDone={() => setGoing(false)} />;
 }
 
 function Start({ onStart }: { onStart: () => void }) {

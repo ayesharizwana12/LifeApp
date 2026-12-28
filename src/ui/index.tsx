@@ -36,7 +36,7 @@ export function Press({ onPress, label, hint, role = 'button', selected, checked
   return (
     <Pressable testID={testID} onPress={onPress} disabled={disabled} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint}
       accessibilityState={{ selected, checked, disabled, expanded }} aria-checked={checked} aria-selected={selected} aria-expanded={expanded}
-      onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+      onFocus={e => setFocus(Platform.OS !== 'web' || (e.target as unknown as Element).matches(':focus-visible'))} onBlur={() => setFocus(false)}
       style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center', opacity: disabled ? 0.45 : pressed ? 0.65 : 1 }, style, Platform.OS === 'web' && ({ outlineStyle: 'solid', outlineColor: c.accent, outlineOffset: 2, outlineWidth: focus ? 2 : 0 } as object)]}>
       {children}
     </Pressable>
