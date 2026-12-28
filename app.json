@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Lanternway",
+    "slug": "lanternway",
+    "scheme": "lanternway",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "app.lanternway.mobile" },
+    "android": {
+      "package": "app.lanternway.mobile",
+      "allowBackup": false,
+      "adaptiveIcon": { "backgroundColor": "#13302F", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" }
+    },
+    "web": { "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      ["expo-router", { "asyncRoutes": { "web": false } }],
+      "expo-sqlite", ["expo-secure-store", { "configureAndroidBackup": true }], "expo-font", "expo-localization", "expo-image", "expo-sharing",
+      ["expo-splash-screen", { "backgroundColor": "#13302F", "image": "./assets/splash-icon.png", "imageWidth": 160 }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}
