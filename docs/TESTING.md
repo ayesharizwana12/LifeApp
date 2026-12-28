@@ -35,6 +35,8 @@
 
 ## Running them
 
+Both the server and browser tests first wait until the local server sends an email with a code (`tests/ready.ts`). In its first seconds after a start it sends a built-in email without one.
+
 `npm run test:e2e` drives the build in `dist`, so run `npm run build:web` first. Set `CHROMIUM_PATH` to use a browser that is already installed, and `SCREENSHOTS=some/folder` to save pictures of every screen.
 
 After changing the Quran text or font: `pip install fonttools uharfbuzz && python3 scripts/check-arabic-font.py`.

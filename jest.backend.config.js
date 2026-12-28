@@ -1,1 +1,1 @@
-module.exports = { testEnvironment: 'node', testMatch: ['<rootDir>/tests/backend/**/*.test.ts'], transform: { '\\.[jt]sx?$': 'babel-jest' }, testTimeout: 30000, transformIgnorePatterns: ['node_modules/(?!uuid/)'], moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' } };
+module.exports = { testEnvironment: 'node', globalSetup: '<rootDir>/tests/ready.ts', testMatch: ['<rootDir>/tests/backend/**/*.test.ts'], transform: { '\\.[jt]sx?$': 'babel-jest' }, testTimeout: 30000, transformIgnorePatterns: ['node_modules/(?!uuid/)'], moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' } };
