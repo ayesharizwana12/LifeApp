@@ -35,7 +35,7 @@ Reminders, photos, journaling, vision board, timers, checklists inside a goal, f
 
 ## Known problems
 
-- Right after the server restarts, the first live update can be missed. The feed catches up within 30 seconds.
+- If a live update is ever missed, the feed catches up within 30 seconds.
 - On the web, the first load is about 8 MB, because it includes the whole Quran.
 - `npm audit` lists advisories in build tools. See PRIVACY_AND_SECURITY.md.
 

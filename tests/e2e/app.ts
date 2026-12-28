@@ -65,6 +65,8 @@ export async function synced(p: Page) {
   await nav(p, 'me');
   await expect(text(p, 'Everything is saved to your account')).toBeVisible();
   await nav(p, 'today');
+  // A reload straight after this must happen on the new screen.
+  await expect(p).toHaveURL(/\/today$/);
 }
 export async function device(browser: Browser) { return (await browser.newContext()).newPage(); }
 export { expect };

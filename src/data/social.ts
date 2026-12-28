@@ -116,7 +116,9 @@ export function useLiveCircle(circle: string) {
     const ch = supabase.channel(`circle:${circle}:${randomUUID()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'posts', filter: `circle_id=eq.${circle}` }, refresh)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, refresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'post_likes' }, refresh).subscribe();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'post_likes' }, refresh)
+      // The server confirms separately once it is really listening. Anything posted before that has to be fetched.
+      .on('system', {}, (m: { status?: string }) => { if (m.status === 'ok') refresh(); }).subscribe();
     return () => { if (t) clearTimeout(t); void supabase!.removeChannel(ch); };
   }, [circle, me, qc]);
 }
