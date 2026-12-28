@@ -69,8 +69,9 @@
     "build:web": "expo export -p web --output-dir dist",
     "serve:web": "node scripts/serve-web.mjs dist 8090",
     "test:e2e": "playwright test",
-    "db:start": "supabase start",
-    "db:reset": "supabase db reset"
+    "db:start": "npx -y supabase@3.8.0 start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,storage-api",
+    "db:reset": "npx -y supabase@3.8.0 db reset",
+    "db:stop": "npx -y supabase@3.8.0 stop"
   },
   "private": true
 }

@@ -1,7 +1,7 @@
 # Supabase
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+`migrations/` is the whole database: tables, access rules and functions, applied in order. Never change a hosted database by hand. Add a new migration instead.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
+`templates/` holds the two emails the app sends. Both show a six-digit code, because the app asks for a code and not for a link. A hosted project needs the same two templates (see "Put it online" in the main README).
 
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+`config.jsonc` configures the local copy only. Its raised rate limits exist for the tests.
