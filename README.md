@@ -12,7 +12,7 @@ Everything here happens in a web browser. You install nothing, pay nothing and s
 Open [setup.sql](supabase/setup.sql) and press the "Copy raw file" button above the text (two overlapping squares). In [your Supabase project](https://supabase.com/dashboard/project/drnltlziuxlttpaqgbdu/sql/new), open the SQL Editor, paste, and press Run. If Supabase warns that the text changes or deletes things, continue: your project is empty, and the file only describes what may be deleted later. The result shows **your own first code**, like `ABCDE-FGHJK`. Keep it. It works once, within seven days.
 
 **2. Switch off email confirmation.**
-In Supabase, open [Authentication, Sign In / Providers](https://supabase.com/dashboard/project/drnltlziuxlttpaqgbdu/auth/providers), open Email, switch **Confirm email** off and save. Leave "Allow new users to sign up" on. Strangers still cannot get in, because the database refuses anyone without a working code. You need no email sender.
+In Supabase, open [Authentication, Sign In / Providers](https://supabase.com/dashboard/project/drnltlziuxlttpaqgbdu/auth/providers), find **User Signups** above the list of providers, switch **Confirm email** off and press Save changes. (It is not inside the Email provider's own panel.) Leave "Allow new users to sign up" on. Strangers still cannot get in, because the database refuses anyone without a working code. You need no email sender.
 
 **3. Let GitHub publish the website.**
 In this repository open [Settings, Pages](https://github.com/ayesharizwana12/LifeApp/settings/pages). Under "Build and deployment", set Source to **GitHub Actions**.
